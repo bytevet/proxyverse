@@ -6,6 +6,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A Manifest V3 browser extension (Chrome, Edge, Firefox) for proxy profile management with auto-switch rules and PAC script support. It is an alternative to Proxy SwitchyOmega.
 
+## Setup
+
+```bash
+source scripts/dev-env.sh   # npm packages, Firefox + geckodriver, and which Chromium the e2e suites use
+```
+
+Source it in every new shell (each Bash tool call is one) before the e2e and screenshot commands, e.g. `source scripts/dev-env.sh && npm run test:e2e`; it only installs what's missing. It needs no network access beyond npm and conda-forge, so it works in cloud containers. There the preinstalled Chromium is used through `CHROMIUM_PATH`, which may be a little older than the one Playwright (and CI) pins.
+
 ## Build and Test Commands
 
 ```bash
@@ -23,6 +31,7 @@ npm run test:e2e:chromium   # Chromium suite only (Playwright)
 npm run test:e2e:firefox    # Firefox smoke suite only (Selenium + geckodriver)
 npm run test:e2e:typecheck  # Type-check e2e/ (not covered by vue-tsc)
 npm run test:e2e:live       # Live sync smoke vs northernlight.byte.vet: headed, you sign in twice; never in CI
+npm run screenshots         # PNGs of every main screen, light and dark, into screenshots/ (not committed)
 npm run sync:api-types      # Regenerate src/services/sync/api.gen.ts from docs/sync-api.openapi.yaml
 E2E_SKIP_BUILD=1 npx playwright test -c e2e --project=chromium e2e/specs/pac.e2e.ts  # Reuse the last build, one spec
 ```
@@ -109,6 +118,7 @@ Profiles and four preferences (`theme.darkmode`, `ui.language`, `ui.actionBehavi
 - `sw.restart()` stops the service worker via CDP `Target.closeTarget`. PAC refresh alarms are fired with `sw.fireAlarm()`.
 - Use `freshHost()` for site hosts in tests that inspect the request log (late requests of an earlier test can land in the shared log), and `freshProxyHost()` for proxy hostnames (Chrome caches proxy credentials per proxy host for the browser's lifetime).
 - **Sync** runs against a fake byte.vet (`e2e/servers/syncStore.ts` logic, `syncApi.ts` HTTP), on loopback so it's never proxied: `servers.sync` (seed records, `failNext`, `issueTokens`, request log) and `servers.syncOrigin`. Helpers in `e2e/pages/sync.ts`: `useFakeByteVet` before a UI sign-in (Chromium's auth window works headless against it), `signInDirectly` to skip it. The same store is the fake server of the engine's unit tests.
+- **Screenshots** (`e2e/screenshots/`): `npm run screenshots -- -g editor --project=dark` takes some of them, `SHOT_LANG=zh_CN` picks the UI language, `SHOT_DIR` the folder, `E2E_SKIP_BUILD=1` reuses the last build. To show a new screen or state, add a test to `screens.shots.ts` that sets it up with the e2e fixtures and calls `shot(page, name, size)`. For before/after pairs, run it on both commits with different `SHOT_DIR`s. They only show Chromium, and pages opened as tabs: not the toolbar badge or the real side panel.
 - Firefox smoke (`e2e/firefox/`): temporary add-ons don't get private-browsing access (required by `proxy.settings`), and WebDriver can't open `moz-extension://` URLs. The driver grants the permission and opens pages from Marionette's chrome context, which needs geckodriver ≥ 0.36 with `--allow-system-access`.
 
 ## Firefox build differences

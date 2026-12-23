@@ -44,7 +44,10 @@ npm run build           # Chrome / Edge build into dist/
 npm run build:firefox   # Firefox build into dist/
 npm test                # unit tests (watch mode)
 npm run test:e2e        # end-to-end tests in Chromium and Firefox
+npm run screenshots     # screenshots of the main screens into screenshots/
 ```
+
+On Linux, `source scripts/dev-env.sh` installs what the end-to-end tests need besides Playwright's Chromium (Firefox and geckodriver).
 
 Load `dist/` as an unpacked extension in Chrome (`chrome://extensions`, developer mode), or as a temporary add-on in Firefox (`about:debugging`). Both builds write to `dist/`, so rebuild for the browser you're about to load.
 

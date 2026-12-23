@@ -14,6 +14,8 @@ import { ProfileEditor } from "../pages/editor";
 export const CHROME_BUILD = path.resolve(import.meta.dirname, "../../.e2e-build/chrome");
 
 type WorkerFixtures = {
+  /** Device pixels per CSS pixel (an option, for screenshots). */
+  scale: number | undefined;
   servers: Servers;
   extContext: BrowserContext;
   workerSW: ServiceWorker;
@@ -32,6 +34,8 @@ type TestFixtures = {
 };
 
 export const test = base.extend<TestFixtures, WorkerFixtures>({
+  scale: [undefined, { option: true, scope: "worker" }],
+
   servers: [
     async ({}, use) => {
       const servers = await startServers();
@@ -42,10 +46,14 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   ],
 
   extContext: [
-    async ({}, use) => {
+    async ({ scale }, use) => {
       const context = await chromium.launchPersistentContext("", {
-        channel: "chromium",
+        // CHROMIUM_PATH: use this browser instead of the one Playwright installs
+        ...(process.env.CHROMIUM_PATH
+          ? { executablePath: process.env.CHROMIUM_PATH }
+          : { channel: "chromium" }),
         headless: !process.env.HEADED,
+        deviceScaleFactor: scale,
         args: [
           `--disable-extensions-except=${CHROME_BUILD}`,
           `--load-extension=${CHROME_BUILD}`,

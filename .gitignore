@@ -18,6 +18,7 @@ stats.html
 .e2e-build
 test-results
 playwright-report
+/screenshots
 
 # Editor directories and files
 .vscode/*
